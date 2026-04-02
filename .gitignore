@@ -1,0 +1,18 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Maven
+target/
+
+# Test artifacts
+allure-results/
+allure-report/
+
+# Runtime evidence
+screenshots/
+
+# Local configuration
+src/test/java/utils/config.properties
+src/test/resources/config.properties

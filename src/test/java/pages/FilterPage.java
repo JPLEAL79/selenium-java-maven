@@ -3,58 +3,46 @@ package pages;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.WebDriverWait;
-
 import java.util.List;
 
 /**
- * @author jp
- * Esta clase representa la seccion de FILTROS espesificamente "Marcas".
- * El @Findby de page factory se utiliza para inicializar elementos de una clase
- * sin tener que usar FindElement o FindElements
+ * Page Object de la seccion de filtros.
+ * Permite consultar y validar el listado de marcas mostrado en pantalla.
  */
-
-public class FilterPage {
-
-    WebDriver driver;
-    private WebDriverWait wait;
+public class FilterPage extends BasePage {
 
     @FindBy(xpath = "//*[@id='amasty-shopby-product-list']/div[2]/ol/li")
-    private List<WebElement> listaDeMarcas;
+    private List<WebElement> brandList;
+
     @FindBy(xpath = "//*[@id='amasty-shopby-product-list']")
     private WebElement verifyBrandList;
 
-
     /**
-     * Este es un método constructor
-     * tiene implementada una espera "Implícita" y la incializacion de "PageFactory" quien se encarga de
-     * cargar los elementos WEb de la clase.
-     * @param driver Se utiliza para interactuar con el Browser.
+     * Inicializa los elementos mapeados con PageFactory.
+     *
+     * @param driver instancia activa del navegador
      */
     public FilterPage(WebDriver driver) {
-        this.driver = driver;
-        wait = new WebDriverWait(driver, 15);
-        PageFactory.initElements(this.driver, this);
-
+        super(driver);
     }
-    /**
-     * Este método recorre una una lista de marcas con un bucle "For each"
-     * y obtiene el texto del WebElement de la lista e Imprime por consola
-     */
-    public void obtenerListadoDeMarcas() {
 
-        String nombreMarca = "";
-        for (WebElement marca : listaDeMarcas) {
-            nombreMarca = marca.getText();
-            System.out.println(nombreMarca);
+    /**
+     * Recorre e imprime las marcas visibles en la consola.
+     */
+    public void printBrandList() {
+        waitUntilVisible(verifyBrandList);
+        for (WebElement brand : brandList) {
+            System.out.println(brand.getText());
         }
     }
+
     /**
-     * @return Devuelve por consola una lista de marcas del produsto seleccionado.
+     * Verifica que el contenedor del listado de marcas este visible.
+     *
+     * @return {@code true} si la lista de marcas se muestra en pantalla
      */
     public boolean verifyList() {
-        return verifyBrandList.isDisplayed();
+        return isElementVisible(verifyBrandList);
     }
 }
 

@@ -4,37 +4,35 @@ import org.testng.Assert;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
+/**
+ * Suite de pruebas funcionales del flujo principal de compra.
+ */
 @Listeners(TestNGListeners.class)
 public class Tests extends BaseTest {
 
-
+    /**
+     * Valida que un usuario autenticado pueda buscar un producto
+     * y avanzar en el flujo de agregado al carrito.
+     */
     @Test
     public void testAddToCart() {
-
         String product = "radio";
 
-        // Este assertion valida el correcto funcionamiento de ingreso a la aplicación.
-        loginPage.Login(getProperty("email"), getProperty("password"));
-        Assert.assertTrue(loginPage.verifyLoginCorrect());
+        loginPage.login(getProperty("email"), getProperty("password"));
+        Assert.assertTrue(loginPage.verifyLoginCorrect(), "El usuario no inicio sesion correctamente.");
 
-        // Este assertion valida el correcto funcionamiento de la caja de búsqueda.
         homePage.searchInTextBox(product);
-       // Assert.assertTrue(homePage.verifyProduct());
+        Assert.assertTrue(homePage.verifyProduct(), "No se visualizaron resultados para el producto buscado.");
 
-        // Este assertion valida que se muestren por consola todas las marcas del producto seleccionado.
-        filterPage.obtenerListadoDeMarcas();
-        Assert.assertTrue(filterPage.verifyList());
+        filterPage.printBrandList();
+        Assert.assertTrue(filterPage.verifyList(), "La lista de marcas no se mostro correctamente.");
 
-        // Este assertion valida el correcto funcionamiento del botón "Ver producto" del producto seleccionado.
-        shoppingCartPage.clickOnButtonSeeProduct();
-        Assert.assertTrue(shoppingCartPage.verifyExistingProduct());
+        shoppingCartPage.clickOnProduct();
+        Assert.assertTrue(shoppingCartPage.verifyExistingProduct(), "El detalle del producto no se mostro correctamente.");
 
-        // Este test selecciona el número de productos.
-        shoppingCartPage.addNumberOfProducts("2");
-
-        // Este assertion valida que exista el producto en el carro de compras
-        shoppingCartPage.addToShoppingCart();
-        //Assert.assertTrue(shoppingCartPage.verifyThePurchase());
-
+        shoppingCartPage.setProductQuantity("2");
+        shoppingCartPage.submitAddToCart();
+        Assert.assertTrue(shoppingCartPage.verifyPurchaseSuccess(), "El producto no fue agregado al carrito.");
     }
 }
+

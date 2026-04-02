@@ -2,121 +2,153 @@ package tests;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeDriverService;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
-import org.openqa.selenium.edge.EdgeDriverService;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
-import org.openqa.selenium.remote.BrowserType;
 import org.openqa.selenium.safari.SafariDriver;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Parameters;
 
-import pages.ShoppingCartPage;
 import pages.FilterPage;
 import pages.HomePage;
 import pages.LoginPage;
+import pages.ShoppingCartPage;
 import utils.ConfigManager;
 
-import java.net.MalformedURLException;
+import java.time.Duration;
 import java.util.Properties;
-import java.util.concurrent.TimeUnit;
 
 /**
- * @author jp
- * Esta Clase representa la base del proyecto del cual hereda la clase "Test" con todos sus métodos
- * acá se inicializan todas las páginas, tiene implementado el BrowserStack para correr en distintos tipos
- * de navegadores usando las condicionales "if else"
+ * Clase base para las pruebas de UI.
+ * Se encarga de inicializar el navegador, cargar configuracion
+ * y crear las paginas compartidas por los tests.
  */
 public class BaseTest {
 
+    private static final String BASE_URL = "https://www.casaroyal.cl/";
+    private static final Duration IMPLICIT_WAIT = Duration.ofSeconds(30);
+    private static final ThreadLocal<WebDriver> DRIVER_CONTAINER = new ThreadLocal<>();
 
-    public WebDriver driver;
-    public String url = "https://casaroyal.cl/";
+    protected WebDriver driver;
 
-    public LoginPage loginPage;
-    public HomePage homePage;
-    public FilterPage filterPage;
-    public ShoppingCartPage shoppingCartPage;
+    protected LoginPage loginPage;
+    protected HomePage homePage;
+    protected FilterPage filterPage;
+    protected ShoppingCartPage shoppingCartPage;
 
-    public static final String WINDOWS_DRIVER_PATH = "src/test/resources/webdrivers/";
-    public static final String UNIX_DRIVER_PATH = "/usr/local/bin/";
-    Properties props;
+    private Properties props;
 
-
+    /**
+     * Prepara el navegador y las paginas antes de cada prueba.
+     *
+     * @param browser nombre del navegador definido en TestNG
+     */
     @BeforeMethod
     @Parameters("browser")
-    public void setUp(String browser) throws Exception {
+    public void setUp(String browser) {
         props = ConfigManager.readPropertiesFile();
-        driver = startBrowser(System.getProperty("os.name"), browser);
-
+        driver = initializeBrowser(browser);
+        DRIVER_CONTAINER.set(driver);
 
         loginPage = new LoginPage(driver);
         homePage = new HomePage(driver);
         filterPage = new FilterPage(driver);
         shoppingCartPage = new ShoppingCartPage(driver);
 
-
-        driver.get(url);
+        driver.get(BASE_URL);
         driver.manage().window().maximize();
-        driver.manage().timeouts().implicitlyWait(30, TimeUnit.SECONDS);
+        driver.manage().timeouts().implicitlyWait(IMPLICIT_WAIT);
     }
 
+    /**
+     * Cierra el navegador al finalizar cada prueba.
+     */
     @AfterMethod
     public void tearDown() {
-        if (driver != null)
+        if (driver != null) {
             driver.quit();
+        }
+        DRIVER_CONTAINER.remove();
     }
 
-    public String getProperty(String nombreProperty) {
-        return (String) this.props.get(nombreProperty);
+    /**
+     * Obtiene una propiedad cargada desde el archivo de configuracion.
+     *
+     * @param propertyName nombre de la propiedad
+     * @return valor configurado o cadena vacia si no existe
+     */
+    protected String getProperty(String propertyName) {
+        return props.getProperty(propertyName, "");
     }
 
-    private WebDriver startBrowser(String osName, String browserName) throws MalformedURLException {
-        String basePath = "";
-        String fileExt = "";
-        String execName = "";
-        if (osName.startsWith("Windows")) {
-            basePath = WINDOWS_DRIVER_PATH;
-            fileExt = ".exe";
-        } else {
-            basePath = UNIX_DRIVER_PATH;
-        }
+    /**
+     * Expone el driver actual para utilidades transversales como listeners.
+     *
+     * @return driver asociado al hilo de ejecucion actual
+     */
+    public static WebDriver getDriver() {
+        return DRIVER_CONTAINER.get();
+    }
 
-        if (BrowserType.FIREFOX.contains(browserName)) {
-            execName = "geckodriver";
-            System.setProperty("webdriver.gecko.driver", basePath + execName + fileExt);
-            FirefoxOptions opts = new FirefoxOptions();
-            opts.addArguments("--disable-notifications");
-            opts.addArguments("--start-maximized");
+    /**
+     * Resuelve el navegador solicitado y crea su driver correspondiente.
+     *
+     * @param browserName nombre del navegador solicitado
+     * @return driver listo para ser utilizado en la prueba
+     */
+    private WebDriver initializeBrowser(String browserName) {
+        BrowserType browser = BrowserType.fromString(browserName);
 
-            return new FirefoxDriver(opts);
+        return switch (browser) {
+            case CHROME -> createChromeDriver();
+            case FIREFOX -> createFirefoxDriver();
+            case EDGE -> createEdgeDriver();
+            case SAFARI -> new SafariDriver();
+            default -> createChromeDriver();
+        };
+    }
 
+    /**
+     * Crea la instancia de Chrome con opciones base del framework.
+     *
+     * @return driver de Chrome configurado
+     */
+    private WebDriver createChromeDriver() {
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--disable-notifications");
+        options.addArguments("--start-maximized");
+        options.addArguments("--disable-blink-features=AutomationControlled");
+        return new ChromeDriver(options);
+    }
 
-        } else if (BrowserType.SAFARI.contains(browserName)) {
-            execName = "safaridriver";
-            System.setProperty("webdriver.safari.driver", basePath + execName + fileExt);
-            return new SafariDriver();
+    /**
+     * Crea la instancia de Firefox con opciones base del framework.
+     *
+     * @return driver de Firefox configurado
+     */
+    private WebDriver createFirefoxDriver() {
+        FirefoxOptions options = new FirefoxOptions();
+        options.addArguments("--disable-notifications");
+        options.addArguments("--start-maximized");
+        return new FirefoxDriver(options);
+    }
 
-
-        } else if (BrowserType.EDGE.contains(browserName)) {
-            execName = "msedgedriver";
-            System.setProperty(EdgeDriverService.EDGE_DRIVER_EXE_PROPERTY, basePath + execName + fileExt);
-            return new EdgeDriver();
-
-
-        } else {
-            execName = "chromedriver";
-            System.setProperty(ChromeDriverService.CHROME_DRIVER_EXE_PROPERTY, basePath + execName + fileExt);
-            ChromeOptions opts = new ChromeOptions();
-            opts.addArguments("--disable-notifications"); //Opción de Chrome sirve para desactivar notificacion
-            opts.addArguments("--start-maximized"); //Opción de Chrome sirve para que inicie maximizado
-            return new ChromeDriver();
-        }
+    /**
+     * Crea la instancia de Edge con opciones base del framework.
+     *
+     * @return driver de Edge configurado
+     */
+    private WebDriver createEdgeDriver() {
+        EdgeOptions options = new EdgeOptions();
+        options.addArguments("--disable-notifications");
+        options.addArguments("--start-maximized");
+        return new EdgeDriver(options);
     }
 }
+
 
 
 

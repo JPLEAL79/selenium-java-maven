@@ -3,82 +3,72 @@ package pages;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-
 
 /**
- * @author jp
- * Esta clase representa la página del "Login"
- * el @Findby de page factory se utiliza para inicializar elementos de una clase
- * sin tener que usar "FindElement o FindElements"
+ * Page Object de autenticacion.
+ * Contiene las acciones de inicio de sesion y sus validaciones asociadas.
  */
-
-public class LoginPage {
-
-    WebDriver driver;
-    WebDriverWait wait;
+public class LoginPage extends BasePage {
 
     @FindBy(linkText = "Entrar")
     private WebElement enter;
+
     @FindBy(id = "email")
     private WebElement emailField;
+
     @FindBy(id = "pass")
     private WebElement passwordField;
+
     @FindBy(css = "fieldset .primary:nth-of-type(1) span")
     private WebElement loginButton;
+
     @FindBy(xpath = "//*[contains(text(),'Registrate')]")
     private WebElement verifyEmptyLogin;
+
     @FindBy(xpath = "//*[contains(text(),'Logout')]")
     private WebElement verifyLoginOk;
 
-
     /**
-     * Este es un método constructor
-     * tiene implemetada una espera "Implícita" y la incializacion de "PageFactory" quien se encarga de
-     * cargar los elementos WEb de la clase.
+     * Inicializa la espera explicita y los elementos del formulario de login.
      *
-     * @param driver Se utiliza para interactuar con el Browser
+     * @param driver instancia activa del navegador
      */
-
     public LoginPage(WebDriver driver) {
-        this.driver = driver;
-        wait = new WebDriverWait(driver, 15);
-        PageFactory.initElements(this.driver, this);
+        super(driver);
     }
 
     /**
-     * Este es un método con dos parametros de tipo String. Basicamente limpia las cajas de texto e ingresar datos.
-     * @param email    Este parametro sirve para ingresar el email
-     * @param password Este parametro sirve para ingresar la password
+     * Realiza el flujo de login con las credenciales recibidas.
+     *
+     * @param email correo del usuario
+     * @param password contrasena del usuario
      */
-    public void Login(String email, String password) {
-        wait.until(ExpectedConditions.elementToBeClickable((enter)));
-        enter.click();
-        emailField.clear();
-        emailField.sendKeys(email);
-        passwordField.clear();
-        passwordField.sendKeys(password);
-        loginButton.click();
+    public void login(String email, String password) {
+        clickOn(enter);
+        typeInto(emailField, email);
+        typeInto(passwordField, password);
+        clickOn(loginButton);
     }
 
     /**
-     * Es un test negativo
-     * @return Devuelve un booleano validando que exista el texto "Campo Obligatorio"
+     * Valida el mensaje mostrado cuando el login es incompleto o invalido.
+     *
+     * @return {@code true} si el mensaje esperado esta visible
      */
-    public boolean verifyEmptyLogin() {
-        return verifyEmptyLogin.isDisplayed();
+    public boolean verifyEmptyLoginMessage() {
+        return isElementVisible(verifyEmptyLogin);
     }
 
     /**
-     * Este es un test positivo valida el correcto ingreso a la aplicacion.
-     * @return Devuelve un booleano validando que exista el link "Logout"
+     * Verifica que el usuario haya iniciado sesion correctamente.
+     *
+     * @return {@code true} si se muestra la opcion de cierre de sesion
      */
     public boolean verifyLoginCorrect() {
-        return verifyLoginOk.isDisplayed();
+        return isElementVisible(verifyLoginOk);
     }
 }
+
 
 
 

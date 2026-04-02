@@ -3,88 +3,76 @@ package pages;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 /**
- * @author jp
- * Esta clase representa la página de compras del producto.
- * El @Findby de page factory se utiliza para inicializar elementos de una clase
- * sin tener que usar FindElement o FindElements
+ * Page Object del detalle del producto y carrito.
+ * Reune las acciones necesarias para seleccionar cantidad y agregar al carrito.
  */
-
-public class ShoppingCartPage {
-
-    private WebDriver driver;
-    WebDriverWait wait;
+public class ShoppingCartPage extends BasePage {
 
     @FindBy(xpath = "//*[@id='amasty-shopby-product-list']/div[2]/ol/li[1]")
     private WebElement clickInProduct;
+
     @FindBy(xpath = "//*[@id='product-addtocart-button']")
     private WebElement verifyProduct;
+
     @FindBy(xpath = "//*[@id='qty']")
-    private WebElement clearTextBox;
-    @FindBy(xpath = "//*[@id='qty']")
-    private WebElement selectQuantity;
+    private WebElement quantityField;
+
     @FindBy(xpath = "//*[@id='product-addtocart-button']")
-    private WebElement addToCart;
+    private WebElement addToCartButton;
+
     @FindBy(xpath = "//*[@class='message-success success message']")
     private WebElement verifyPurchase;
 
-
     /**
-     * Este es un método constructor
-     * tiene implementada una espera "Implícita" y la incializacion de "PageFactory" quien se encarga de
-     * cargar los elementos WEb de la clase.
+     * Inicializa la espera explicita y los elementos del flujo de compra.
      *
-     * @param driver Se utiliza para interactuar con el Browser
+     * @param driver instancia activa del navegador
      */
-
     public ShoppingCartPage(WebDriver driver) {
-        wait = new WebDriverWait(driver, 15);
-        this.driver = driver;
-        PageFactory.initElements(this.driver, this);
+        super(driver);
     }
 
     /**
-     * Este método hace click en el botón "Ver producto"
+     * Abre el primer producto disponible desde el listado.
      */
-    public void clickOnButtonSeeProduct() {
-        clickInProduct.click();
+    public void clickOnProduct() {
+        clickOn(clickInProduct);
     }
 
     /**
-     * @return Devuelve un booleano varifica que exista el producto
+     * Verifica que el detalle del producto este visible.
+     *
+     * @return {@code true} si el boton o seccion del producto esta visible
      */
     public boolean verifyExistingProduct() {
-        return verifyProduct.isDisplayed();
+        return isElementVisible(verifyProduct);
     }
 
     /**
-     * Este método sirve para limpiar y agregar la cantidad de productos en la caja de texto
-     * tiene un parametro de tipo String y es llamado desde la clase "Test"
+     * Actualiza la cantidad del producto a comprar.
      *
-     * @param amount Sirve para seleccionar la cantidad de productos a comprar
+     * @param amount cantidad deseada
      */
-    public void addNumberOfProducts(String amount) {
-        clearTextBox.clear();
-        selectQuantity.sendKeys(amount);
+    public void setProductQuantity(String amount) {
+        typeInto(quantityField, amount);
     }
 
     /**
-     * Este método hace la accion de dar click en el botón "Agregar al carrito"
+     * Envía la accion de agregar el producto al carrito.
      */
-    public void addToShoppingCart() {
-        wait.until(ExpectedConditions.visibilityOf(addToCart));
-        addToCart.submit();
+    public void submitAddToCart() {
+        waitUntilVisible(addToCartButton);
+        addToCartButton.submit();
     }
 
     /**
-     * @return Devuelve un booleano varifica que este en el carrito de compras
+     * Valida el mensaje de compra o agregado exitoso al carrito.
+     *
+     * @return {@code true} si se muestra la confirmacion
      */
-    public boolean verifyThePurchase() {
-        return verifyPurchase.isDisplayed();
+    public boolean verifyPurchaseSuccess() {
+        return isElementVisible(verifyPurchase);
     }
-
 }
