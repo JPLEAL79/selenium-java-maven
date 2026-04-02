@@ -1,28 +1,101 @@
-# TechnicalTest
+# Selenium Java Maven Framework
 
-Arquitectura del proyecto.
+A clean UI automation framework built with Java, Maven, Selenium WebDriver, TestNG, and Allure.
 
-1- Uso de Maven para la estructura del proyecto.
+## Overview
 
-2- Uso de TestNG para la ejecución de los test mediante el testng.xml y para la creación de tests y validaciones con el uso de los Assert.
+This project follows a lightweight Page Object Model structure focused on readability, maintainability, and practical test automation. It avoids unnecessary complexity while keeping the codebase organized enough for team collaboration and future growth.
 
-3- Uso de Java Intellij IDEA como lenguaje de programación.
+## Tech Stack
 
-4- Uso de Selenium Webdriver como herramienta de automatización para la ejecucion de los tests.
+- Java 17
+- Maven
+- Selenium WebDriver 4.21.0
+- TestNG
+- Allure Reporting
 
-5- Uso de Chromedriver versión 108.0.5359.125   y Geckodriver versión 108.0.1
+## Project Structure
 
-Uso del pom.xml para el uso de dependencias, allure, maven, testNG, selenium, webdrivermanager.
+```text
+selenium-java-maven/
+|-- .gitignore
+|-- pom.xml
+|-- README.md
+|-- suiteTest.xml
+`-- src/
+    `-- test/
+        |-- java/
+        |   |-- pages/
+        |   |   |-- BasePage.java
+        |   |   |-- FilterPage.java
+        |   |   |-- HomePage.java
+        |   |   |-- LoginPage.java
+        |   |   `-- ShoppingCartPage.java
+        |   |-- tests/
+        |   |   |-- BaseTest.java
+        |   |   |-- BrowserType.java
+        |   |   |-- TestNGListeners.java
+        |   |   `-- Tests.java
+        |   `-- utils/
+        |       |-- ConfigManager.java
+        |       `-- ScreenshotUtils.java
+        `-- resources/
+            `-- config.example.properties
+```
 
-7- Uso de JavaDoc para la documentacion del proyecto.
+## Design Notes
 
-Ejecución de los Test.
-1- Abrir el proyecto.
+- `pages/` contains the Page Objects used by the test flow.
+- `tests/` contains the base test setup, listeners, browser selection, and test cases.
+- `utils/` contains shared support classes such as configuration loading and screenshot handling.
+- `resources/` contains local support files and configuration templates.
 
-2- Copiar la ruta de directorio allure.
+## Configuration
 
-3- Abrir la terminal escribir el comando “allure serve + la ruta del directorio” luego enter. Los test correran internamente y se desplegara un informe de Allure con los test failed y correct. Esto es solo si estan incluidas las variables de entorno de allure de lo contrario usar la opción N°4 para correr los tests.
+Create a local `config.properties` file under `src/test/resources/` when you need real credentials or environment-specific values.
 
-4- Esta opcción a la anterior es mas fácil y se visualizan todas las acciones de la página, esto se logra corriendo los tests desde el “testng.xml”.
+Example:
 
+```properties
+emptyEmail=
+emptyPassword=
+email=your-email@example.com
+password=your-password
+```
 
+If `config.properties` is not present, the framework falls back to `config.example.properties`.
+
+## Running the Tests
+
+Run the full suite with Maven:
+
+```bash
+mvn test
+```
+
+You can also run the suite directly from `suiteTest.xml` in your IDE.
+
+## Allure Reporting
+
+This framework integrates with Allure for test evidence and reporting.
+
+- Raw Allure output is generated under `allure-results/`
+- Screenshots on failure are attached through the TestNG listener
+- Generated Allure artifacts should not be committed to the repository
+
+Example:
+
+```bash
+allure serve allure-results
+```
+
+## Browser Management
+
+The framework relies on Selenium Manager, so versioned driver binaries such as `chromedriver.exe` and `geckodriver.exe` are not required in the repository.
+
+## Current Principles
+
+- Keep the framework simple and readable
+- Avoid duplicate setup logic
+- Prefer clear abstractions over heavy architecture
+- Keep generated artifacts out of source control

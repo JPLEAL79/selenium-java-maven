@@ -12,15 +12,12 @@ public enum BrowserType {
         this.browserName = browserName;
     }
 
-    public String getBrowserName() {
-        return browserName;
-    }
-
     public static BrowserType fromString(String browserName) {
         if (browserName == null) {
             return CHROME;
         }
-        for (BrowserType browser : BrowserType.values()) {
+
+        for (BrowserType browser : values()) {
             if (browser.browserName.equalsIgnoreCase(browserName)) {
                 return browser;
             }

@@ -4,14 +4,10 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
-/**
- * Page Object de autenticacion.
- * Contiene las acciones de inicio de sesion y sus validaciones asociadas.
- */
 public class LoginPage extends BasePage {
 
     @FindBy(linkText = "Entrar")
-    private WebElement enter;
+    private WebElement signInLink;
 
     @FindBy(id = "email")
     private WebElement emailField;
@@ -23,52 +19,28 @@ public class LoginPage extends BasePage {
     private WebElement loginButton;
 
     @FindBy(xpath = "//*[contains(text(),'Registrate')]")
-    private WebElement verifyEmptyLogin;
+    private WebElement loginValidationMessage;
 
     @FindBy(xpath = "//*[contains(text(),'Logout')]")
-    private WebElement verifyLoginOk;
+    private WebElement logoutLink;
 
-    /**
-     * Inicializa la espera explicita y los elementos del formulario de login.
-     *
-     * @param driver instancia activa del navegador
-     */
     public LoginPage(WebDriver driver) {
         super(driver);
     }
 
-    /**
-     * Realiza el flujo de login con las credenciales recibidas.
-     *
-     * @param email correo del usuario
-     * @param password contrasena del usuario
-     */
     public void login(String email, String password) {
-        clickOn(enter);
+        clickOn(signInLink);
         typeInto(emailField, email);
         typeInto(passwordField, password);
         clickOn(loginButton);
     }
 
-    /**
-     * Valida el mensaje mostrado cuando el login es incompleto o invalido.
-     *
-     * @return {@code true} si el mensaje esperado esta visible
-     */
-    public boolean verifyEmptyLoginMessage() {
-        return isElementVisible(verifyEmptyLogin);
+    public boolean isValidationMessageVisible() {
+        return isElementVisible(loginValidationMessage);
     }
 
-    /**
-     * Verifica que el usuario haya iniciado sesion correctamente.
-     *
-     * @return {@code true} si se muestra la opcion de cierre de sesion
-     */
-    public boolean verifyLoginCorrect() {
-        return isElementVisible(verifyLoginOk);
+    // Usa el enlace de cierre de sesion como punto estable de validacion.
+    public boolean isLoginSuccessful() {
+        return isElementVisible(logoutLink);
     }
 }
-
-
-
-

@@ -10,10 +10,6 @@ import java.io.ByteArrayInputStream;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
-/**
- * Listener centralizado para registrar eventos de TestNG
- * y capturar evidencias utiles durante la ejecucion.
- */
 public class TestNGListeners implements ITestListener {
 
     private static final Logger LOGGER = Logger.getLogger(TestNGListeners.class.getName());
@@ -37,10 +33,7 @@ public class TestNGListeners implements ITestListener {
 
         byte[] screenshot = ScreenshotUtils.captureScreenshot(BaseTest.getDriver());
         if (screenshot.length > 0) {
-            Allure.addAttachment(
-                    "Captura - " + result.getName(),
-                    new ByteArrayInputStream(screenshot)
-            );
+            Allure.addAttachment("Captura - " + result.getName(), new ByteArrayInputStream(screenshot));
         }
 
         Path screenshotPath = ScreenshotUtils.saveScreenshot(BaseTest.getDriver(), result.getName());

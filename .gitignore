@@ -9,6 +9,8 @@ target/
 # Test artifacts
 allure-results/
 allure-report/
+allure-history/
+JavaDoc/
 
 # Runtime evidence
 screenshots/
@@ -16,3 +18,4 @@ screenshots/
 # Local configuration
 src/test/java/utils/config.properties
 src/test/resources/config.properties
+.env
